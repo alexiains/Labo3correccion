@@ -46,3 +46,16 @@ int main(void) {
         perror("Error al crear los pipes");
         exit(EXIT_FAILURE);
     }
+
+    // 3. Crear proceso hijo crédito
+    pid_t pid_cred = fork();
+    if (pid_cred == -1) {
+        perror("Error en fork() para Crédito");
+        exit(EXIT_FAILURE);
+    }
+    if (pid_cred == 0) {
+        close(pipe_debito[0]);
+        close(pipe_debito[1]);
+        close(pipe_credito[0]);
+        credito("credito.txt", pipe_credito);
+    }
