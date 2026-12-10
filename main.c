@@ -80,3 +80,26 @@ int main(void) {
     int cred_activo = 1;
     int deb_activo = 1;
     double monto = 0.0;
+
+    while (cred_activo || deb_activo) {
+        fd_set lectura;
+        FD_ZERO(&lectura);
+        int max_fd = -1;
+
+        if (cred_activo) {
+            FD_SET(pipe_credito[0], &lectura);
+            if (pipe_credito[0] > max_fd) {
+                max_fd = pipe_credito[0];
+            }
+        }
+        if (deb_activo) {
+            FD_SET(pipe_debito[0], &lectura);
+            if (pipe_debito[0] > max_fd) {
+                max_fd = pipe_debito[0];
+            }
+        }
+
+        if (select(max_fd + 1, &lectura, NULL, NULL, NULL) == -1) {
+            perror("Error en select()");
+            break;
+        }
