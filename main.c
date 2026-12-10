@@ -124,3 +124,16 @@ int main(void) {
             }
         }
     }
+
+    waitpid(pid_cred, NULL, 0);
+    waitpid(pid_deb, NULL, 0);
+
+    printf("\n----------------------------------------\n");
+    printf("[Padre] Saldo final: $%.2f\n", compartida->saldo);
+    printf("----------------------------------------\n");
+
+    sem_destroy(&compartida->semaforo);
+    munmap(compartida, sizeof(MemoriaCompartida));
+
+    return 0;
+}
