@@ -59,3 +59,16 @@ int main(void) {
         close(pipe_credito[0]);
         credito("credito.txt", pipe_credito);
     }
+
+    // 4. Crear proceso hijo débito
+    pid_t pid_deb = fork();
+    if (pid_deb == -1) {
+        perror("Error en fork() para Débito");
+        exit(EXIT_FAILURE);
+    }
+    if (pid_deb == 0) {
+        close(pipe_credito[0]);
+        close(pipe_credito[1]);
+        close(pipe_debito[0]);
+        debito("debito.txt", pipe_debito);
+    }
