@@ -19,3 +19,24 @@ MemoriaCompartida *compartida = NULL;
 
 void credito(char *archivo_montos, int p[]);
 void debito(char *archivo_montos, int p[]);
+
+int main(void) {
+    int pipe_credito[2];
+    int pipe_debito[2];
+
+    // 1. Crear región de memoria compartida antes de crear los hijos
+    compartida = mmap(NULL, sizeof(MemoriaCompartida),
+                      PROT_READ | PROT_WRITE,
+                      MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    if (compartida == MAP_FAILED) {
+        perror("Error al crear memoria compartida");
+        exit(EXIT_FAILURE);
+    }
+
+    compartida->saldo = 0.0;
+
+    // pshared = 1 permite compartir el semáforo entre procesos distintos
+    if (sem_init(&compartida->semaforo, 1, 1) == -1) {
+        perror("Error al inicializar el semáforo");
+        exit(EXIT_FAILURE);
+    }
