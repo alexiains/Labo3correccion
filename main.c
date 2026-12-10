@@ -9,3 +9,10 @@
 #include <sys/wait.h>
 #include <sys/select.h>
 #include <semaphore.h>
+
+typedef struct {
+    sem_t semaforo;
+    double saldo;
+} MemoriaCompartida;
+
+MemoriaCompartida *compartida = NULL;
