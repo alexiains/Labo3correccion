@@ -24,7 +24,7 @@ int main(void) {
     int pipe_credito[2];
     int pipe_debito[2];
 
-    // 1. Crear región de memoria compartida antes de crear los hijos
+    // Crear región de memoria compartida antes de crear los hijos
     compartida = mmap(NULL, sizeof(MemoriaCompartida),
                       PROT_READ | PROT_WRITE,
                       MAP_SHARED | MAP_ANONYMOUS, -1, 0);
@@ -41,13 +41,13 @@ int main(void) {
         exit(EXIT_FAILURE);
     }
 
-    // 2. Crear pipes para comunicación hijo -> padre
+    // Crear pipes para comunicación hijo -> padre
     if (pipe(pipe_credito) == -1 || pipe(pipe_debito) == -1) {
         perror("Error al crear los pipes");
         exit(EXIT_FAILURE);
     }
 
-    // 3. Crear proceso hijo crédito
+    // Crear proceso hijo crédito
     pid_t pid_cred = fork();
     if (pid_cred == -1) {
         perror("Error en fork() para Crédito");
@@ -60,7 +60,7 @@ int main(void) {
         credito("credito.txt", pipe_credito);
     }
 
-    // 4. Crear proceso hijo débito
+    // Crear proceso hijo débito
     pid_t pid_deb = fork();
     if (pid_deb == -1) {
         perror("Error en fork() para Débito");
@@ -72,3 +72,11 @@ int main(void) {
         close(pipe_debito[0]);
         debito("debito.txt", pipe_debito);
     }
+
+    // Proceso Padre: cierra extremos de escritura
+    close(pipe_credito[1]);
+    close(pipe_debito[1]);
+
+    int cred_activo = 1;
+    int deb_activo = 1;
+    double monto = 0.0;
