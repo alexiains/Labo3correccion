@@ -113,3 +113,14 @@ int main(void) {
                 cred_activo = 0;
             }
         }
+
+        if (deb_activo && FD_ISSET(pipe_debito[0], &lectura)) {
+            ssize_t leidos = read(pipe_debito[0], &monto, sizeof(double));
+            if (leidos > 0) {
+                printf("[Padre] Débito recibido:  -$%.2f\n", monto);
+            } else {
+                close(pipe_debito[0]);
+                deb_activo = 0;
+            }
+        }
+    }
