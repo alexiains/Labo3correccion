@@ -103,3 +103,13 @@ int main(void) {
             perror("Error en select()");
             break;
         }
+
+        if (cred_activo && FD_ISSET(pipe_credito[0], &lectura)) {
+            ssize_t leidos = read(pipe_credito[0], &monto, sizeof(double));
+            if (leidos > 0) {
+                printf("[Padre] Crédito recibido: +$%.2f\n", monto);
+            } else {
+                close(pipe_credito[0]);
+                cred_activo = 0;
+            }
+        }
