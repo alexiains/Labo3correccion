@@ -40,3 +40,9 @@ int main(void) {
         perror("Error al inicializar el semáforo");
         exit(EXIT_FAILURE);
     }
+
+    // 2. Crear pipes para comunicación hijo -> padre
+    if (pipe(pipe_credito) == -1 || pipe(pipe_debito) == -1) {
+        perror("Error al crear los pipes");
+        exit(EXIT_FAILURE);
+    }
