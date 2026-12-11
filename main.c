@@ -137,3 +137,25 @@ int main(void) {
 
     return 0;
 }
+
+void credito(char *archivo_montos, int p[]) {
+    FILE *fp = fopen(archivo_montos, "r");
+    if (fp == NULL) {
+        perror("Error al abrir archivo de crédito");
+        close(p[1]);
+        exit(EXIT_FAILURE);
+    }
+
+    double monto = 0.0;
+    while (fscanf(fp, "%lf", &monto) == 1) {
+        sem_wait(&compartida->semaforo);
+        compartida->saldo += monto;
+        sem_post(&compartida->semaforo);
+
+        write(p[1], &monto, sizeof(double));
+    }
+
+    fclose(fp);
+    close(p[1]);
+    exit(EXIT_SUCCESS);
+}
